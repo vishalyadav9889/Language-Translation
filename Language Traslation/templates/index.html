@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Language Translation Tool</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            width: 500px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            height: 100px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+        }
+        select, button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 1px solid #aaa;
+        }
+        #output {
+            background: #f0f0f0;
+            padding: 15px;
+            min-height: 70px;
+            border-radius: 10px;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        .btn:hover {
+            background: #1e40af;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🌍 Language Translation Tool</h2>
+
+        <textarea id="text" placeholder="Enter text here..."></textarea>
+
+        <label>Source Language</label>
+        <select id="source">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+        </select>
+
+        <label>Target Language:</label>
+        <select id="target">
+            <option value="hi">Hindi</option>
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+        </select>
+
+        <button class="btn" onclick="translateText()">Translate</button>
+
+        <h3>Translated Text:</h3>
+        <div id="output"></div>
+    </div>
+
+    <script>
+        function translateText() {
+            const text = document.getElementById("text").value;
+            const source = document.getElementById("source").value;
+            const target = document.getElementById("target").value;
+
+            fetch("http://127.0.0.1:5000/translate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text, source, target })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.translated_text) {
+                    document.getElementById("output").innerText = data.translated_text;
+                } else {
+                    document.getElementById("output").innerText = "Error: " + data.error;
+                }
+            })
+            .catch(err => {
+                document.getElementById("output").innerText = "Network Error: " + err;
+            });
+        }
+    </script>
+</body>
+</html>
